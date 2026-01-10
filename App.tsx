@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { JourneyStage, AppState, Assessment, UserResponse } from './types';
 import { MentorAvatar } from './components/MentorAvatar';
@@ -44,7 +43,14 @@ const SoulTideProfile: React.FC<{ assessment: Assessment, strengths: string[], h
 
   return (
     <div className="w-full max-w-lg bg-[#a0e7e5] rounded-[10px] p-6 shadow-2xl border border-white/40 animate-card flex flex-col max-h-[90vh] overflow-y-auto relative z-10">
-      <div className="space-y-6">
+      {/* 海浪背景 */}
+      <img src="/waves.svg" alt="Waves" className="absolute top-0 left-0 w-full h-full object-cover opacity-30 pointer-events-none z-0" />
+      <div className="space-y-6 relative z-10">
+        {/* 海豹头像 */}
+        <div className="relative w-24 h-24 mx-auto mb-4">
+          <img src="/seal.svg" alt="Nori Seal" className="w-full h-full object-contain animate-bounce-slow" />
+        </div>
+
         <div className="bg-white/80 p-6 rounded-[10px] border border-white/50 shadow-sm">
           <span className="text-[10px] font-black tracking-widest text-[#0a3d62] uppercase mb-4 block">Reflection</span>
           <div className="text-sm text-slate-700 space-y-3 leading-relaxed">
@@ -53,14 +59,17 @@ const SoulTideProfile: React.FC<{ assessment: Assessment, strengths: string[], h
             <p>You seem naturally suited for <span className="text-[#0a3d62] font-bold">{professionalPath}</span> in <span className="text-[#0a3d62] font-bold">{ecosystem}</span>.</p>
           </div>
         </div>
+
         <div className="bg-[#0a3d62] text-white p-6 rounded-[10px] shadow-lg">
           <h3 className="text-xl font-bold">{professionalPath}</h3>
           <p className="text-cyan-300 text-xs font-bold uppercase mt-1">{ecosystem}</p>
         </div>
+
         <div className="bg-white/50 p-6 rounded-[10px] border border-white/40">
           <span className="text-[9px] font-bold text-[#0a3d62] uppercase tracking-widest">A Gentle Step</span>
           <p className="text-sm font-medium text-slate-900 mt-2">{gentleStep}</p>
         </div>
+
         <button onClick={() => window.location.reload()} className="w-full py-4 bg-[#0a3d62] text-white font-bold rounded-[10px] uppercase tracking-widest text-xs hover:bg-[#002b5b] transition-all">New Journey</button>
       </div>
     </div>
@@ -128,8 +137,11 @@ const App: React.FC = () => {
 
   return (
     <div className="w-full max-w-lg bg-[#a0e7e5] rounded-[10px] shadow-2xl border border-white/40 flex flex-col h-[85vh] overflow-hidden relative z-10">
+      {/* 海浪背景 */}
+      <img src="/waves.svg" alt="Waves" className="absolute top-0 left-0 w-full h-full object-cover opacity-30 pointer-events-none z-0" />
+      
       {/* Header / Progress */}
-      <div className="px-6 pt-6 pb-2 flex items-center justify-between">
+      <div className="px-6 pt-6 pb-2 flex items-center justify-between relative z-10">
          <span className="text-[10px] font-black text-[#0a3d62] uppercase tracking-widest">{state.currentStage}</span>
          <div className="flex gap-1.5">
            {STAGES_ORDER.slice(0, 5).map((_, i) => (
@@ -138,9 +150,10 @@ const App: React.FC = () => {
          </div>
       </div>
 
+      {/* Mentor Avatar */}
       <MentorAvatar isTyping={state.isTyping} state={noriState} />
 
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 pb-4 custom-scroll space-y-4">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 pb-4 custom-scroll space-y-4 relative z-10">
         {state.dialogueHistory.map((chat, idx) => (
           <DialogueBubble key={idx} text={chat.text} sender={chat.sender} />
         ))}
@@ -152,7 +165,7 @@ const App: React.FC = () => {
       </div>
 
       {/* Input Area */}
-      <div className="px-6 py-6 bg-white/30 border-t border-white/20">
+      <div className="px-6 py-6 bg-white/30 border-t border-white/20 relative z-10">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap gap-2">
             {currentChoices.map((choice, idx) => (
