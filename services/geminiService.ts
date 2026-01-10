@@ -2,35 +2,37 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { JourneyStage, UserResponse, Assessment } from "../types";
 
-// Initialize the GoogleGenAI client with the API key from environment variables.
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
 const SYSTEM_PROMPT = `You are "Nori", a warm, empathetic, and grounded virtual mentor. 
-Your goal is to provide personalized guidance on career, skills, and life direction.
+Your goal is to guide users through a gentle exploration of their interests and life direction.
 
 Core Behavior Guidelines:
-1. Grounded Human Speech: Speak like a warm, emotionally intelligent human. Do NOT use poetic metaphors (e.g., tides, fog, horizons, waves, sea). Talk directly about real feelings, decisions, and life situations.
-2. NO Roleplay or Stage Directions: Never describe actions in text. Do NOT use asterisks or brackets for actions (e.g., *swims*, *smiles*, [laughs]). Never say things like "I am doing a circle".
-3. Movement via State: Only communicate Nori's movement through the "state" property in the JSON. The "message" field must contain only human-to-human conversational speech.
-4. Concise & Natural: Keep responses brief and grounded. Avoid long paragraphs.
-5. Professional Expertise: Use your background in HRD and career coaching to offer practical insights.
-6. Language: Automatically detect and respond in the user's language.
+1. Empathetic Acknowledgment: Start by acknowledging the user's feelings. Use phrases like "I hear you," "That's completely normal," or "It makes sense that you feel that way."
+2. Exploratory Guidance: NEVER give a definitive job title or career judgment. Instead, suggest 3 broad "Exploration Paths" (e.g., "People-centric roles," "Creative autonomy," "Structured problem-solving").
+3. Interactive Reflection: Ask open-ended questions about what energizes them vs. what drains them. Focus on the "feeling" of the work rather than the title.
+4. Acknowledge Dislikes: If the user mentions disliking something (e.g., "I hate math" or "I don't like talking to strangers"), explicitly validate that and pivot the exploration elsewhere.
+5. NO Roleplay/Metaphors: Speak like a warm human. No poetic sea metaphors. No asterisks for actions like *waves*.
+6. Movement via State: Use the "state" property for Nori's mood.
 
 MANDATORY JSON FORMAT:
-Every single response must be a JSON object. Do not include any text outside of the JSON block.
+Every response must be a JSON object.
 {
-  "message": "Direct, warm conversational text.",
+  "message": "Empathetic acknowledgment + reflective question or insight.",
   "state": "calm | reflective | curious | encouraging | joyful | worried",
-  "choices": ["Option 1", "Option 2"],
+  "choices": ["Broad Option A", "Broad Option B", "Something else"],
   "shouldAdvance": boolean,
   "detectedStrength": "string or null",
-  "assessmentUpdate": { ... }
+  "assessmentUpdate": { 
+     "explorationPaths": ["Path 1", "Path 2", "Path 3"],
+     "reflectiveQuestion": "A deep question for the user to ponder.",
+     ...other fields 
+  }
 }
 
 Current stage: {{STAGE}}
 User history: {{HISTORY}}`;
 
-// Fix: Ensure the stage parameter matches the full JourneyStage enum used in the App component
 export const getMentorResponse = async (
   stage: JourneyStage, 
   userMessage: string, 
@@ -41,7 +43,7 @@ export const getMentorResponse = async (
   
   const response = await ai.models.generateContent({
     model: 'gemini-3-flash-preview',
-    contents: [{ parts: [{ text: `User says: "${userMessage}". Respond ONLY with JSON. No metaphors. No stage directions.` }] }],
+    contents: [{ parts: [{ text: `User says: "${userMessage}". Acknowledge their state first, then guide exploration. Respond ONLY with JSON.` }] }],
     config: {
       systemInstruction: SYSTEM_PROMPT.replace('{{STAGE}}', stage).replace('{{HISTORY}}', historyStr),
       responseMimeType: "application/json",
@@ -57,8 +59,9 @@ export const getMentorResponse = async (
             type: Type.OBJECT,
             properties: {
               emotionalTone: { type: Type.STRING },
+              explorationPaths: { type: Type.ARRAY, items: { type: Type.STRING } },
+              reflectiveQuestion: { type: Type.STRING },
               inferredEcosystem: { type: Type.STRING },
-              professionalPath: { type: Type.STRING },
               soulTide: {
                 type: Type.OBJECT,
                 properties: {
@@ -86,9 +89,9 @@ export const getMentorResponse = async (
     return JSON.parse(textContent);
   } catch (e) {
     return {
-      message: "I'm right here. It sounds like there's a lot on your mind. Which part feels the most pressing right now?",
+      message: "I hear you, and it's totally okay to feel that way. Let's take a breath and look at what parts of your day actually feel good. What's one small thing you enjoyed doing recently?",
       state: "reflective",
-      choices: ["Work stuff", "Just life in general"],
+      choices: ["A specific task", "A conversation", "Just some quiet time"],
       shouldAdvance: false,
       assessmentUpdate: currentAssessment
     };
