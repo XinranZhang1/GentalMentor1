@@ -1,3 +1,8 @@
-git add public/seal.svg public/waves.svg
-git commit -m "Add seal and wave assets"
-git push
+GentalMentor1/
+ ├─ public/
+ │   ├─ seal.svg       ← 你的海豹图片
+ │   ├─ waves.svg      ← 波浪动画
+ ├─ components/
+ │   └─ App.tsx
+ ├─ vite.config.ts
+ └─ package.json
